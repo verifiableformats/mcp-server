@@ -1,0 +1,186 @@
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { REASONS, check } from "@verifiableplanformat/vpf";
+
+import { createServer } from "../src/server.js";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const examples = readdirSync(`${root}content/examples`).filter((name) => name.endsWith(".vpf.json"));
+const example = (name: string): string => readFileSync(`${root}content/examples/${name}`, "utf8");
+const version = (JSON.parse(readFileSync(`${root}package.json`, "utf8")) as { version: string }).version;
+
+async function connect(): Promise<Client> {
+  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+  await createServer().connect(serverSide);
+  const client = new Client({ name: "test", version: "1.0.0" });
+  await client.connect(clientSide);
+  return client;
+}
+
+type Result = Awaited<ReturnType<Client["callTool"]>>;
+
+function text(result: Result): string {
+  const content = result.content as { type: string; text?: string }[];
+  return content.map((part) => part.text ?? "").join("\n");
+}
+
+const noProof = JSON.stringify({
+  $schema: "vpf/1",
+  wish: "A summary of the notes",
+  steps: [{ id: "summary", do: "Summarize notes.md in summary.md.", by: "agent" }],
+});
+
+describe("the server", () => {
+  it("says who it is", async () => {
+    const client = await connect();
+    assert.deepEqual(client.getServerVersion(), { name: "vpf", version, title: "VPF" });
+    assert.match(client.getInstructions() ?? "", /vpf_guide/);
+  });
+
+  it("has four tools that only read and reach nothing outside", async () => {
+    const client = await connect();
+    const { tools } = await client.listTools();
+    assert.deepEqual(tools.map((tool) => tool.name).sort(), ["vpf_check", "vpf_examples", "vpf_guide", "vpf_show"]);
+    for (const tool of tools) {
+      assert.ok(tool.description && tool.description.length > 40, tool.name);
+      assert.equal(tool.annotations?.readOnlyHint, true, tool.name);
+      assert.equal(tool.annotations?.openWorldHint, false, tool.name);
+    }
+  });
+});
+
+describe("vpf_check", () => {
+  it("finds no problem in every example, as the SDK does", async () => {
+    const client = await connect();
+    for (const name of examples) {
+      const result = await client.callTool({ name: "vpf_check", arguments: { plan: example(name) } });
+      assert.equal(result.isError, undefined, name);
+      assert.deepEqual(result.structuredContent, { mayRun: true, problems: [] }, name);
+      assert.equal(check(example(name)).mayRun, true, name);
+      assert.match(text(result), /no problems, it may run/, name);
+    }
+  });
+
+  it("tells each problem with its reason, its step and its sentence", async () => {
+    const client = await connect();
+    const result = await client.callTool({ name: "vpf_check", arguments: { plan: noProof } });
+    assert.deepEqual(result.structuredContent, {
+      mayRun: false,
+      problems: [{ reason: "proof.missing", step: "summary", message: REASONS["proof.missing"] }],
+    });
+    assert.match(text(result), /proof\.missing: summary: /);
+  });
+
+  it("refuses a text that is not a plan as a whole", async () => {
+    const client = await connect();
+    const result = await client.callTool({ name: "vpf_check", arguments: { plan: "{ not json" } });
+    const report = result.structuredContent as { mayRun: boolean; problems: { reason: string }[] };
+    assert.equal(report.mayRun, false);
+    assert.deepEqual(
+      report.problems.map((problem) => problem.reason),
+      ["file.invalid"],
+    );
+  });
+});
+
+describe("vpf_show", () => {
+  it("tells a plan in plain words", async () => {
+    const client = await connect();
+    const result = await client.callTool({ name: "vpf_show", arguments: { plan: example("blog-post.vpf.json") } });
+    assert.equal(result.isError, undefined);
+    const words = text(result);
+    assert.match(words, /A blog post in the company's voice/);
+    assert.match(words, /Can this be published under the company's name\?/);
+  });
+
+  it("tells the problems of a plan that may not run", async () => {
+    const client = await connect();
+    const result = await client.callTool({ name: "vpf_show", arguments: { plan: noProof } });
+    assert.equal(result.isError, true);
+    assert.match(text(result), /proof\.missing/);
+  });
+});
+
+describe("vpf_guide", () => {
+  it("gives the rules and every reason, without the skill's front matter", async () => {
+    const client = await connect();
+    const guide = text(await client.callTool({ name: "vpf_guide", arguments: {} }));
+    assert.doesNotMatch(guide, /^---/);
+    assert.match(guide, /# Plans in VPF/);
+    assert.match(guide, /# VPF 1 in full/);
+    for (const reason of Object.keys(REASONS)) assert.ok(guide.includes(`\`${reason}\``), reason);
+  });
+});
+
+describe("vpf_examples", () => {
+  it("lists every example with its wish", async () => {
+    const client = await connect();
+    const list = text(await client.callTool({ name: "vpf_examples", arguments: {} }));
+    for (const name of examples) assert.ok(list.includes(name.replace(".vpf.json", "")), name);
+    assert.match(list, /The build is green again/);
+  });
+
+  it("gives one example by its name", async () => {
+    const client = await connect();
+    const result = await client.callTool({ name: "vpf_examples", arguments: { name: "failing-test-fix" } });
+    assert.deepEqual(JSON.parse(text(result)), JSON.parse(example("failing-test-fix.vpf.json")));
+  });
+
+  it("names the examples there are when asked for another", async () => {
+    const client = await connect();
+    const result = await client.callTool({ name: "vpf_examples", arguments: { name: "none" } });
+    assert.equal(result.isError, true);
+    assert.match(text(result), /blog-post/);
+  });
+});
+
+describe("resources and prompts", () => {
+  it("gives the schema, the guide, the reference and every example", async () => {
+    const client = await connect();
+    const { resources } = await client.listResources();
+    const uris = resources.map((resource) => resource.uri);
+    for (const uri of ["vpf://schema/vpf-1.schema.json", "vpf://guide", "vpf://format"]) assert.ok(uris.includes(uri), uri);
+    for (const name of examples) assert.ok(uris.includes(`vpf://examples/${name}`), name);
+
+    const schema = await client.readResource({ uri: "vpf://schema/vpf-1.schema.json" });
+    const first = schema.contents[0] as { text: string; mimeType: string };
+    assert.equal(first.mimeType, "application/schema+json");
+    assert.equal((JSON.parse(first.text) as { $id: string }).$id, "https://verifiableplanformat.org/schema/vpf-1.schema.json");
+
+    const plan = await client.readResource({ uri: "vpf://examples/blog-post.vpf.json" });
+    assert.equal((plan.contents[0] as { text: string }).text, example("blog-post.vpf.json"));
+  });
+
+  it("asks for a plan for a wish, checked before it is given", async () => {
+    const client = await connect();
+    const { prompts } = await client.listPrompts();
+    assert.deepEqual(
+      prompts.map((prompt) => prompt.name),
+      ["write_plan"],
+    );
+    const prompt = await client.getPrompt({ name: "write_plan", arguments: { wish: "Invoices filed every Friday" } });
+    const message = (prompt.messages[0]?.content as { text: string }).text;
+    assert.match(message, /Invoices filed every Friday/);
+    assert.match(message, /vpf_check/);
+  });
+});
+
+describe("the command", () => {
+  it("serves over standard input and output", async () => {
+    const transport = new StdioClientTransport({ command: process.execPath, args: [`${root}build/src/cli.js`] });
+    const client = new Client({ name: "test", version: "1.0.0" });
+    await client.connect(transport);
+    try {
+      const result = await client.callTool({ name: "vpf_check", arguments: { plan: noProof } });
+      assert.equal((result.structuredContent as { mayRun: boolean }).mayRun, false);
+    } finally {
+      await client.close();
+    }
+  });
+});
