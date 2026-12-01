@@ -1,0 +1,40 @@
+{
+  "name": "@verifiableplanformat/mcp-server",
+  "version": "0.1.0",
+  "description": "An MCP server that helps agents write, check and explain plans in the Verifiable Plan Format (VPF).",
+  "keywords": ["vpf", "mcp", "model-context-protocol", "plan", "agents"],
+  "homepage": "https://verifiableplanformat.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/verifiableplanformat/mcp-server.git"
+  },
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    }
+  },
+  "bin": {
+    "vpf-mcp": "./dist/cli.js"
+  },
+  "files": ["dist", "content"],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "tsc -p tsconfig.json && node --test \"build/test/*.test.js\"",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@verifiableplanformat/vpf": "github:verifiableplanformat/typescript-sdk#ce970db6f696d508682983706ee06ed4f8b26c23",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "typescript": "^5.9.3"
+  }
+}
