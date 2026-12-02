@@ -1,31 +1,16 @@
-// What the server gives agents, as copied from the vpf repository into `content/`.
+// What the server gives agents, as copied from the vpf repository into `content/` and held in the code by
+// scripts/embed.mjs.
 
-import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-
-// The package's root: `dist/` sits under it when built, `build/src/` when tested.
-function root(): string {
-  for (const up of ["../", "../../"]) {
-    const path = fileURLToPath(new URL(up, import.meta.url));
-    if (existsSync(`${path}content/guide.md`)) return path;
-  }
-  throw new Error("the content folder is missing; run scripts/sync-content.sh");
-}
-
-const ROOT = root();
-
-function read(path: string): string {
-  return readFileSync(`${ROOT}content/${path}`, "utf8");
-}
+import { CONTENT } from "./generated/content.js";
 
 /** The skill's instructions, without its front matter. */
-export const GUIDE = read("guide.md").replace(/^---\n[\s\S]*?\n---\n+/, "");
+export const GUIDE = CONTENT.guide.replace(/^---\n[\s\S]*?\n---\n+/, "");
 
 /** Every field and every reason, with how to fix it. */
-export const FORMAT = read("format.md");
+export const FORMAT: string = CONTENT.format;
 
 /** The JSON Schema of a plan's shape. */
-export const SCHEMA_JSON = read("vpf-1.schema.json");
+export const SCHEMA_JSON: string = CONTENT.schema;
 
 /** One example plan. */
 export interface Example {
@@ -40,14 +25,10 @@ export interface Example {
 }
 
 /** Every example plan, by name. */
-export const EXAMPLES: Example[] = readdirSync(`${ROOT}content/examples`)
-  .filter((file) => file.endsWith(".vpf.json"))
-  .sort()
-  .map((file) => {
-    const text = read(`examples/${file}`);
-    const { wish } = JSON.parse(text) as { wish: string };
-    return { name: file.slice(0, -".vpf.json".length), file, wish, text };
-  });
+export const EXAMPLES: Example[] = CONTENT.examples.map(({ file, text }) => {
+  const { wish } = JSON.parse(text) as { wish: string };
+  return { name: file.slice(0, -".vpf.json".length), file, wish, text };
+});
 
 /** The package's version. */
-export const VERSION = (JSON.parse(readFileSync(`${ROOT}package.json`, "utf8")) as { version: string }).version;
+export const VERSION: string = CONTENT.version;

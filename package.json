@@ -2,7 +2,13 @@
   "name": "@verifiableplanformat/mcp-server",
   "version": "0.1.0",
   "description": "An MCP server that helps agents write, check and explain plans in the Verifiable Plan Format (VPF).",
-  "keywords": ["vpf", "mcp", "model-context-protocol", "plan", "agents"],
+  "keywords": [
+    "vpf",
+    "mcp",
+    "model-context-protocol",
+    "plan",
+    "agents"
+  ],
   "homepage": "https://verifiableplanformat.org",
   "repository": {
     "type": "git",
@@ -14,18 +20,24 @@
     ".": {
       "types": "./dist/server.d.ts",
       "import": "./dist/server.js"
+    },
+    "./http": {
+      "types": "./dist/http.d.ts",
+      "import": "./dist/http.js"
     }
   },
   "bin": {
     "vpf-mcp": "./dist/cli.js"
   },
-  "files": ["dist", "content"],
+  "files": [
+    "dist"
+  ],
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "test": "tsc -p tsconfig.json && node --test \"build/test/*.test.js\"",
+    "build": "node scripts/embed.mjs && tsc -p tsconfig.build.json",
+    "test": "node scripts/embed.mjs && tsc -p tsconfig.json && node --test \"build/test/*.test.js\"",
     "prepare": "npm run build"
   },
   "dependencies": {
