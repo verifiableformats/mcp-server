@@ -6,7 +6,10 @@ it and what proves it is done.
 
 ## Use it
 
-Add the server to your agent's MCP servers. It runs on Node.js 20 or later:
+The server is online at `https://verifiableplanformat.org/mcp`. Add that address to any app or agent that connects to
+MCP servers by address, with no key and nothing to install.
+
+Or run it on your computer, with Node.js 20 or later:
 
 ```json
 {
@@ -28,7 +31,8 @@ in plain words.
 | `vpf_check`    | Every problem of a plan, each with its reason, its step and a sentence, also as structured data. |
 | `vpf_show`     | A plan in plain words: the wish and, for each step, what to do, who does it and what proves it. |
 
-Every tool only reads what it is given or what the package holds. None touches files, runs a command or reaches the
+`vpf_check` and `vpf_show` take the plan as its JSON text or as a JSON object. Every tool only reads what it is
+given or what the package holds. None touches files, runs a command or reaches the
 network.
 
 | Resource                         | What it is                            |
@@ -43,6 +47,18 @@ The prompt `write_plan` asks for a plan for a wish, checked before it is given.
 The checker is the [TypeScript SDK](https://github.com/verifiableplanformat/typescript-sdk), which passes every
 conformance case of the specification.
 
+## On a host of your own
+
+`@verifiableplanformat/mcp-server/http` exports `handle(request)`, which answers the Streamable HTTP transport with
+web-standard `Request` and `Response`, keeps no session, and runs on any host that speaks them, such as a Cloudflare
+Worker, Deno, Bun or Node.js:
+
+```js
+import { handle } from "@verifiableplanformat/mcp-server/http";
+
+export default { fetch: (request) => handle(request) };
+```
+
 ## Content
 
 `content/` is copied from the [specification](https://github.com/verifiableplanformat/vpf): the
@@ -56,7 +72,7 @@ npm ci
 npm test
 ```
 
-The tests talk to the server as an MCP client does, in memory and over standard input and output.
+The tests talk to the server as an MCP client does: in memory, over standard input and output, and over HTTP.
 
 ## License
 
