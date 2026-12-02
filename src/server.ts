@@ -16,7 +16,14 @@ plan with its words from vpf_show, so the person can say whether it is the plan 
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
-const PLAN = z.string().describe("The plan's JSON text, as it would be saved in a .vpf.json file.");
+const PLAN = z
+  .union([z.string(), z.record(z.string(), z.unknown())])
+  .describe("The plan: its JSON text, as it would be saved in a .vpf.json file, or the same JSON as an object.");
+
+// A plan sent as an object is checked as the JSON text it stands for.
+function planText(plan: string | Record<string, unknown>): string {
+  return typeof plan === "string" ? plan : JSON.stringify(plan);
+}
 
 const PROBLEM = z.object({
   reason: z.string().describe("The reason, as the specification names it, such as proof.missing."),
@@ -50,7 +57,7 @@ export function createServer(): McpServer {
       annotations: READ_ONLY,
     },
     ({ plan }) => {
-      const report = check(plan);
+      const report = check(planText(plan));
       const problems = report.problems.map(({ reason, step, message, detail }) =>
         detail === undefined ? { reason, step, message } : { reason, step, message, detail },
       );
@@ -69,7 +76,7 @@ export function createServer(): McpServer {
       annotations: READ_ONLY,
     },
     ({ plan }) => {
-      const report = check(plan);
+      const report = check(planText(plan));
       if (report.plan && report.mayRun) return said(wordsText(report.plan));
       return said(problemsText(report), true);
     },

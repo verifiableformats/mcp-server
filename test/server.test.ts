@@ -77,6 +77,18 @@ describe("vpf_check", () => {
     assert.match(text(result), /proof\.missing: summary: /);
   });
 
+  it("takes the plan as JSON text or as an object", async () => {
+    const client = await connect();
+    const asText = await client.callTool({ name: "vpf_check", arguments: { plan: noProof } });
+    const asObject = await client.callTool({ name: "vpf_check", arguments: { plan: JSON.parse(noProof) as object } });
+    assert.deepEqual(asObject.structuredContent, asText.structuredContent);
+    const shown = await client.callTool({
+      name: "vpf_show",
+      arguments: { plan: JSON.parse(example("blog-post.vpf.json")) as object },
+    });
+    assert.match(text(shown), /A blog post in the company's voice/);
+  });
+
   it("refuses a text that is not a plan as a whole", async () => {
     const client = await connect();
     const result = await client.callTool({ name: "vpf_check", arguments: { plan: "{ not json" } });
