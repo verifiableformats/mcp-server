@@ -31,7 +31,7 @@ function text(result: Result): string {
 }
 
 const noProof = JSON.stringify({
-  $schema: "vpf/1",
+  $schema: "vpf/1.1",
   wish: "A summary of the notes",
   steps: [{ id: "summary", do: "Summarize notes.md in summary.md.", by: "agent" }],
 });
@@ -89,6 +89,39 @@ describe("vpf_check", () => {
     assert.match(text(shown), /A blog post in the company's voice/);
   });
 
+  it("checks the fields of VPF 1.1 and refuses a plan of the first draft", async () => {
+    const client = await connect();
+    const report = async (plan: object) =>
+      (await client.callTool({ name: "vpf_check", arguments: { plan } })).structuredContent as {
+        mayRun: boolean;
+        problems: { reason: string }[];
+      };
+    const parts = {
+      $schema: "vpf/1.1",
+      wish: "A report in three parts",
+      steps: [
+        { id: "intro", do: "Write intro.md.", by: "person", person: "ana", after: [] },
+        { id: "numbers", do: "Write numbers.md.", by: "person", person: "bruno", after: [] },
+        {
+          id: "report",
+          do: "Join the parts in report.md.",
+          by: "algorithm",
+          run: "cat intro.md numbers.md > report.md",
+          after: ["intro", "numbers"],
+          proof: { by: "person", person: "editor", ask: "Is report.md right?", back_to: ["intro", "numbers"] },
+        },
+      ],
+    };
+    assert.deepEqual(await report(parts), { mayRun: true, problems: [] });
+    assert.deepEqual((await report({ ...parts, $schema: "vpf/1" })).problems.map((one) => one.reason), ["file.invalid"]);
+    const shown = await client.callTool({ name: "vpf_show", arguments: { plan: parts } });
+    assert.match(text(shown), /If it refuses, the work may go back to intro or numbers\./);
+    const waits = { ...parts, steps: [...parts.steps, { id: "send", do: "Send report.md.", by: "person", not_before: "P1D" }] };
+    assert.deepEqual(await report(waits), { mayRun: true, problems: [] });
+    const told = await client.callTool({ name: "vpf_show", arguments: { plan: waits } });
+    assert.match(text(told), /Not before 1 day after report\./);
+  });
+
   it("refuses a text that is not a plan as a whole", async () => {
     const client = await connect();
     const result = await client.callTool({ name: "vpf_check", arguments: { plan: "{ not json" } });
@@ -125,7 +158,7 @@ describe("vpf_guide", () => {
     const guide = text(await client.callTool({ name: "vpf_guide", arguments: {} }));
     assert.doesNotMatch(guide, /^---/);
     assert.match(guide, /# Plans in VPF/);
-    assert.match(guide, /# VPF 1 in full/);
+    assert.match(guide, /# VPF 1\.1 in full/);
     for (const reason of Object.keys(REASONS)) assert.ok(guide.includes(`\`${reason}\``), reason);
   });
 });
@@ -157,13 +190,13 @@ describe("resources and prompts", () => {
     const client = await connect();
     const { resources } = await client.listResources();
     const uris = resources.map((resource) => resource.uri);
-    for (const uri of ["vpf://schema/vpf-1.schema.json", "vpf://guide", "vpf://format"]) assert.ok(uris.includes(uri), uri);
+    for (const uri of ["vpf://schema/vpf-1.1.schema.json", "vpf://guide", "vpf://format"]) assert.ok(uris.includes(uri), uri);
     for (const name of examples) assert.ok(uris.includes(`vpf://examples/${name}`), name);
 
-    const schema = await client.readResource({ uri: "vpf://schema/vpf-1.schema.json" });
+    const schema = await client.readResource({ uri: "vpf://schema/vpf-1.1.schema.json" });
     const first = schema.contents[0] as { text: string; mimeType: string };
     assert.equal(first.mimeType, "application/schema+json");
-    assert.equal((JSON.parse(first.text) as { $id: string }).$id, "https://verifiableplanformat.org/schema/vpf-1.schema.json");
+    assert.equal((JSON.parse(first.text) as { $id: string }).$id, "https://verifiableplanformat.org/schema/vpf-1.1.schema.json");
 
     const plan = await client.readResource({ uri: "vpf://examples/blog-post.vpf.json" });
     assert.equal((plan.contents[0] as { text: string }).text, example("blog-post.vpf.json"));

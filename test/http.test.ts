@@ -24,7 +24,7 @@ describe("the server over HTTP", () => {
     const client = await connect();
     const { tools } = await client.listTools();
     assert.equal(tools.length, 4);
-    const plan = JSON.stringify({ $schema: "vpf/1", wish: "A note", steps: [{ id: "note", do: "Write it.", by: "agent" }] });
+    const plan = JSON.stringify({ $schema: "vpf/1.1", wish: "A note", steps: [{ id: "note", do: "Write it.", by: "agent" }] });
     const result = await client.callTool({ name: "vpf_check", arguments: { plan } });
     assert.equal((result.structuredContent as { mayRun: boolean }).mayRun, false);
     await client.close();
