@@ -61,11 +61,12 @@ days, such as `P30D`. Write a date with the offset of the people it is for, such
 | `model`    | agent            | A model the runner knows.                                                 |
 | `tools`    | agent            | Only these kinds: `read`, `write`, `commands`, `internet`, `screen`.      |
 | `person`   | person           | An id, or a list of ids who deliver one answer together. The person who asked when absent. |
-| `plan`     | plan             | The name of another plan. Required. It gets `do` as `{{asked}}` and answers with its last step's answer. |
+| `plan`     | plan             | The name of another plan. Required. It gets `asked` as `{{asked}}`, `do` when absent, and answers with its last step's answer. |
+| `asked`    | plan             | What the other plan is asked, such as `"{{pick}}"`: the name alone, not the sentence of `do`. |
 
 References: `{{id}}`, `{{id.field}}` for a field of a JSON answer, `{{asked}}`, and `{{item}}` or `{{item.field}}` in
 a step with `for_each`. When each item has several things to say (a language and its reviewer), make the list JSON
-objects and write `{{item.lang}}`, `"person": "{{item.reviewer}}"`; never split it into two lists. They may stand in `do`, `run`, `agent`, the ids of `person` (`"person": "{{item}}"` gives each item to its
+objects and write `{{item.lang}}`, `"person": "{{item.reviewer}}"`; never split it into two lists. They may stand in `do`, `run`, `agent`, `asked`, the ids of `person` (`"person": "{{item}}"` gives each item to its
 own person) and the texts of proofs, never in `model` or `tools`. In the work they name only steps the step waits
 for; a proof may also name its own step. A skipped
 step, or a missing field, gives an empty text.
@@ -76,7 +77,7 @@ step, or a missing field, gives an empty text.
 | ----------- | ------------------------- | ------------------------------------------------------------ |
 | `algorithm` | `run`                     | The command ends with 0.                                     |
 | `algorithm` | `needs`                   | Every need is met in the folder.                             |
-| `agent`     | `check`, `agent`, `model` | Another agent, which only reads, finds `check` true.         |
+| `agent`     | `check`, `agent`, `model`, `tools` | Another agent, which only reads, finds `check` true. `tools`: `read`, and `internet` to open the sources the work cites. |
 | `person`    | `ask`, `person`           | The person, or whom `person` names, approves; any one of a list. |
 
 Any proof may add `back_to`, a list of earlier steps its step waits for: when it refuses, the work goes back to the
@@ -115,7 +116,7 @@ A checker tells each problem by its reason. A plan with any problem may not run.
 | `step.duplicate`       | Two steps share an id. Rename one, and the references to it.                                      |
 | `step.do`              | A step does not say what to do. Write it.                                                         |
 | `step.run`             | An algorithm has no `run`, or another step has one. Move the command to an algorithm's step.      |
-| `step.plan`            | A plan step names no plan, or another step names one. Fix `by` or `plan`.                         |
+| `step.plan`            | A plan step names no plan or asks it a blank text, or another step names one or has `asked`. Fix `by`, `plan` or `asked`. |
 | `step.agent`           | A step no agent does has `agent`, `model` or `tools`. Remove them, or make it an agent's step.    |
 | `step.on_fail`         | `on_fail` on a step that is not an algorithm. Remove it.                                          |
 | `step.person`          | `person` on a step that is not a person's, or a blank id, no id or an id twice. Fix the ids.    |
@@ -131,6 +132,7 @@ A checker tells each problem by its reason. A plan with any problem may not run.
 | `proof.agent`          | An agent's proof has no `check`. Say what to look for.                                            |
 | `proof.same_agent`     | The step's agent judges its own work. Name another agent, or leave the proof's `agent` out.       |
 | `proof.fields`         | A proof has a field of another kind, such as `ask` on an agent's proof. Remove it.                |
+| `proof.tools`          | The agent that proves is given a tool that changes things. Keep only `read` and `internet`.       |
 | `proof.person`         | A person's proof names a blank id, no id or an id twice. Fix the ids.                            |
 | `proof.back_to`        | `back_to` is empty, names a step twice or a step not waited for, or is in a `for_each` step.      |
 | `need.path`            | A need's path is blank or leaves the folder. Use a path inside it, without `/`, `\`, `C:` or `..` at its start or as a part. |

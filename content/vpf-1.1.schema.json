@@ -97,7 +97,8 @@
         "model": { "type": "string" },
         "tools": { "type": "array", "items": { "enum": ["read", "write", "commands", "internet", "screen"] } },
         "person": { "$ref": "#/$defs/ids", "description": "Who does a person's step: one id or a list." },
-        "plan": { "type": "string" }
+        "plan": { "type": "string" },
+        "asked": { "type": "string", "description": "What a plan's step asks the plan it names: its {{asked}}. The step's do when absent." }
       }
     },
     "proof": {
@@ -111,6 +112,7 @@
         "check": { "type": "string" },
         "agent": { "type": "string" },
         "model": { "type": "string" },
+        "tools": { "type": "array", "items": { "enum": ["read", "write", "commands", "internet", "screen"] }, "description": "The kinds of tools the agent that proves may use: read, and internet." },
         "ask": { "type": "string" },
         "person": { "$ref": "#/$defs/ids" },
         "back_to": { "type": "array", "items": { "type": "string" }, "description": "Earlier steps a refusal may send the work back to." }
