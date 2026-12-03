@@ -42,7 +42,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@verifiableplanformat/vpf": "^0.2.0",
+    "@verifiableplanformat/vpf": "^0.3.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
