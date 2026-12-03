@@ -14,7 +14,7 @@ Or run it on your computer, with Node.js 20 or later:
 ```json
 {
   "mcpServers": {
-    "vpf": { "command": "npx", "args": ["-y", "github:verifiableplanformat/mcp-server"] }
+    "vpf": { "command": "npx", "args": ["-y", "@verifiableplanformat/mcp-server"] }
   }
 }
 ```

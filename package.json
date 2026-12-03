@@ -27,7 +27,7 @@
     }
   },
   "bin": {
-    "vpf-mcp": "./dist/cli.js"
+    "vpf-mcp": "dist/cli.js"
   },
   "files": [
     "dist"

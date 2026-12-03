@@ -161,6 +161,27 @@ describe("vpf_guide", () => {
     assert.match(guide, /# VPF 1\.1 in full/);
     for (const reason of Object.keys(REASONS)) assert.ok(guide.includes(`\`${reason}\``), reason);
   });
+
+  it("checks plans with the published package, not from a GitHub repository", async () => {
+    const client = await connect();
+    const guide = text(await client.callTool({ name: "vpf_guide", arguments: {} }));
+    assert.match(guide, /npx -y @verifiableplanformat\/vpf check plan\.vpf\.json/);
+    assert.doesNotMatch(guide, /github:/);
+  });
+});
+
+describe("the package", () => {
+  const manifest = JSON.parse(readFileSync(`${root}package.json`, "utf8")) as { name: string; bin: Record<string, string> };
+
+  it("runs the published package from its README", () => {
+    const readme = readFileSync(`${root}README.md`, "utf8");
+    assert.ok(readme.includes(`"args": ["-y", "${manifest.name}"]`), "the README runs the package by its name");
+    assert.doesNotMatch(readme, /github:/);
+  });
+
+  it("names its command by a path npm keeps as written", () => {
+    assert.deepEqual(manifest.bin, { "vpf-mcp": "dist/cli.js" });
+  });
 });
 
 describe("vpf_examples", () => {
