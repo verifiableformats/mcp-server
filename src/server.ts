@@ -112,8 +112,8 @@ export function createServer(): McpServer {
 
   server.registerResource(
     "schema",
-    "vpf://schema/vpf-1.schema.json",
-    { title: "The JSON Schema of VPF 1", mimeType: "application/schema+json" },
+    "vpf://schema/vpf-1.1.schema.json",
+    { title: "The JSON Schema of VPF 1.1", mimeType: "application/schema+json" },
     (uri) => ({ contents: [{ uri: uri.href, mimeType: "application/schema+json", text: SCHEMA_JSON }] }),
   );
   server.registerResource(
@@ -125,7 +125,7 @@ export function createServer(): McpServer {
   server.registerResource(
     "format",
     "vpf://format",
-    { title: "Every field and every problem of VPF 1", mimeType: "text/markdown" },
+    { title: "Every field and every problem of VPF 1.1", mimeType: "text/markdown" },
     (uri) => ({ contents: [{ uri: uri.href, mimeType: "text/markdown", text: FORMAT }] }),
   );
   server.registerResource(

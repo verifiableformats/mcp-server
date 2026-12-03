@@ -16,7 +16,7 @@ what proves it is done. The proof is written before the work, so whoever does th
 
 ```json
 {
-  "$schema": "vpf/1",
+  "$schema": "vpf/1.1",
   "wish": "A monthly sales report the team can trust",
   "start": { "on": "schedule", "days": ["mon"], "time": "08:00" },
   "limits": { "repeats": 3, "cost": 5 },
@@ -42,27 +42,45 @@ what proves it is done. The proof is written before the work, so whoever does th
 }
 ```
 
-- `$schema` is always `"vpf/1"`. `wish` is what the person wants, in their words. `steps` holds 1 to 200 steps, done
-  in the order written.
-- `start` is optional: `asked` (the default), `schedule` with `days` and `time`, `every` with `minutes`, `files` with
+- `$schema` is always `"vpf/1.1"`. `wish` is what the person wants, in their words. `steps` holds 1 to 200 steps. Each
+  waits for the one written before it, unless its `after` lists the steps it waits for.
+- `start` is optional: `asked` (the default), `schedule` with `days` (`mon` to `sun`) and/or `dates`
+  (days of the month, such as `[1]`) and `time`, `every` with `minutes`, `files` with
   `paths`, or `request` (another program starts it).
-- `limits` is optional: `repeats` (1 to 100, default 3), `minutes` (1 to 10080, default 60), `cost` and `month`
-  (more than 0).
+- `limits` is optional: `repeats` (1 to 100, default 3), `deadline` (none by default), `cost` and `month` (more
+  than 0). A deadline is a date with its offset (`2027-01-15T18:00-03:00`) or a duration (`P7D`, `PT2H`).
 - No other field is allowed anywhere. A mistyped field makes the whole file invalid.
 
 ## Steps
 
-Each step has an `id` (1 to 24 of `a`-`z`, `0`-`9` and `-`, unique, never `asked`), a `do` in words, and a `by`:
+Each step has an `id` (1 to 24 of `a`-`z`, `0`-`9` and `-`, unique, never `asked` or `item`), a `do` in words, and
+a `by`:
 
 - `agent`: an agent does it. It MUST carry a proof. It may name an `agent`, a `model` and the only `tools` it may use:
   `read`, `write`, `commands`, `internet`, `screen`. Give it only the tools it needs.
 - `algorithm`: the command in `run` is the work; it passed when it ends with 0. `"on_fail": "agent"` puts an agent
   behind a failing command to fix it.
-- `person`: a person answers in words. No proof: their word stands.
-- `plan`: another plan, named in `plan`, runs as this step. No proof here: its own steps carry them.
+- `person`: a person answers in words: the person who asked, or the ones `person` names (an id, or a list of ids
+  who deliver one answer together; `"{{item}}"` gives each item of a `for_each` to its own person). To list the
+  person who asked beside others, give them an id too. A proof is optional.
+- `plan`: another plan, named in `plan`, runs as this step. It gets the step's `do` as `{{asked}}` and answers with
+  its last step's answer. A proof is optional.
 
-A text may name earlier answers: `{{id}}` is the answer of an earlier step and `{{asked}}` is what the run started
-with. In `do` and `run` a reference names only `asked` or an earlier step; a proof may also name its own step.
+Any step may also have:
+
+- `after`: the earlier steps it waits for. Steps that do not wait for each other run at the same time.
+- `deadline`: when it must be done; when it passes, the person who asked decides. A date carries the offset of the
+  people it is for (`2027-01-15T18:00-03:00`); a duration has no years or months (`P30D`).
+- `not_before`: the soonest it may start, written as a deadline. A date for what is booked ("the mason comes on the
+  10th"); a duration for a wait after the steps it waits for (`"P7D"`: the concrete cures a week). Use durations in a
+  plan that runs again, since dates pass.
+- `choices` (2 or more answers), and `when` on the steps for one answer of such a step: one key, the id of that
+  step, and one of its choices, such as `"when": { "kind": "employee" }`.
+- `for_each: "id"`: done once for each item of that step's answer (JSON array or lines), with `{{item}}`.
+
+A text may name earlier answers: `{{id}}` is the answer of a step, `{{id.field}}` a field of a JSON answer, and
+`{{asked}}` what the run started with. In `do` and `run` a reference names only `asked` or a step this step waits for;
+a proof may also name its own step.
 
 ## Proofs
 
@@ -72,7 +90,12 @@ with. In `do` and `run` a reference names only `asked` or an earlier step; a pro
    `{ "by": "algorithm", "needs": [...] }` passes when the folder holds what the needs name. Use exactly one of the two.
 2. `{ "by": "agent", "check": "..." }`: another agent, which only reads, finds `check` true. Its `agent` is never the
    step's own agent.
-3. `{ "by": "person", "ask": "..." }`: the person approves.
+3. `{ "by": "person", "ask": "..." }`: the person who asked approves, or the one `person` names; with a list of
+   ids, any one of them.
+
+When one check covers the work of several earlier steps (an editor reads a report three people wrote, a test runs a
+machine three teams built), add `"back_to": ["intro", "numbers", "ending"]` to that proof, so a refusal goes back
+only to the step it is about.
 
 A need is one of: `files` (`path` with `*`, optional `at_least` of 1 or more), `folder` (`path` exists and is not
 empty), `names` (the file `path` names each file matching `files`), `headings` (the page `path` has each heading with
@@ -82,11 +105,24 @@ blank, no leading `/` or `\`, no drive like `C:`, no `..`.
 ## Writing a plan
 
 1. Write the person's wish in their own words.
-2. Split the work into steps a reader can follow. Use an algorithm wherever a command can do the work.
+2. Split the work into steps a reader can follow. Use an algorithm wherever a command can do the work. Let work that
+   does not need the step before start sooner with `after`, such as the quotes for the next stage while this one is
+   built.
 3. For each agent's step, ask: what in the folder, or what command, would show this is done? Write that proof first,
    then an agent's check for what a command cannot see, then a person's approval where it matters.
-4. Use `start` and `limits` only when the person asks for them or the work clearly needs them.
-5. Check the plan, fix every problem, and check again until there is none.
+4. Any check of a step's work, by a test, an agent or a person ("check it works before it counts as done", "she
+   approves before we close it"), is a proof of that step, not a step after it: refused work goes back with the
+   reasons, while a later step that says no sends nothing back. When the check must be a step of its own (someone
+   tries the site once it is live), give that step's proof `"back_to": ["fix"]`, so a "no" goes back to the work.
+   Use `choices` to pick a path, not to approve: a "no" only skips the steps of "yes", and the steps that do not wait
+   for them go on.
+5. Use `start` and `limits` only when the person asks for them or the work clearly needs them. A schedule starts the
+   whole plan again each time; it is not a reminder. "Know each day what to do" needs no field: `after` and
+   `not_before` say when each step may start, and the runner shows the steps of the day.
+6. When the later work is not known yet (a building, a long project), write the steps known now. A plan may change
+   while it runs: a new version that passes the check and that the person who asked approves. Steps already done
+   stay as they were, and steps not started may change, be added or be left out.
+7. Check the plan, fix every problem, and check again until there is none.
 
 ## Checking a plan
 

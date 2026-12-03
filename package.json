@@ -42,7 +42,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@verifiableplanformat/vpf": "github:verifiableplanformat/typescript-sdk#ce970db6f696d508682983706ee06ed4f8b26c23",
+    "@verifiableplanformat/vpf": "github:verifiableplanformat/typescript-sdk#ff4e1a1378f5478425bce9e3b7ec7ea7049f9387",
     "zod": "^4.6.7"
   },
   "devDependencies": {

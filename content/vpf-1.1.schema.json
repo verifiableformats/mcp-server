@@ -1,20 +1,25 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://verifiableplanformat.org/schema/vpf-1.schema.json",
-  "title": "Verifiable Plan Format, version 1",
+  "$id": "https://verifiableplanformat.org/schema/vpf-1.1.schema.json",
+  "title": "Verifiable Plan Format, version 1.1",
   "description": "The shape of a plan. A plan that matches it may still have problems that only a checker finds; see section 6 of the specification.",
   "type": "object",
   "required": ["$schema", "wish", "steps"],
   "additionalProperties": false,
   "properties": {
-    "$schema": { "const": "vpf/1" },
+    "$schema": { "const": "vpf/1.1" },
     "wish": { "type": "string", "description": "What the person wants, in their words." },
     "start": { "$ref": "#/$defs/start" },
     "limits": { "$ref": "#/$defs/limits" },
-    "steps": { "type": "array", "items": { "$ref": "#/$defs/step" }, "description": "1 to 200 steps, done in the order written." }
+    "steps": { "type": "array", "items": { "$ref": "#/$defs/step" }, "description": "1 to 200 steps. Without after, each waits for the one written before it." }
   },
   "$defs": {
     "count": { "type": "integer", "minimum": 0 },
+    "deadline": {
+      "type": "string",
+      "description": "A date and time with its offset from UTC (RFC 3339), or an ISO 8601 duration in weeks, days, hours, minutes and seconds, above zero."
+    },
+    "ids": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
     "start": {
       "description": "When a run starts.",
       "oneOf": [
@@ -26,11 +31,12 @@
         },
         {
           "type": "object",
-          "required": ["on", "days", "time"],
+          "required": ["on", "time"],
           "additionalProperties": false,
           "properties": {
             "on": { "const": "schedule" },
             "days": { "type": "array", "items": { "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] } },
+            "dates": { "type": "array", "items": { "type": "integer" }, "description": "Days of the month, 1 to 31." },
             "time": { "type": "string", "description": "HH:MM, from 00:00 to 23:59." }
           }
         },
@@ -60,7 +66,7 @@
       "additionalProperties": false,
       "properties": {
         "repeats": { "$ref": "#/$defs/count", "default": 3 },
-        "minutes": { "$ref": "#/$defs/count", "default": 60 },
+        "deadline": { "$ref": "#/$defs/deadline", "description": "When a run must be done. No limit of time when absent." },
         "cost": { "type": "number" },
         "month": { "type": "number" }
       }
@@ -79,11 +85,18 @@
             { "type": "array", "items": { "$ref": "#/$defs/proof" } }
           ]
         },
+        "after": { "type": "array", "items": { "type": "string" }, "description": "The steps it waits for." },
+        "deadline": { "$ref": "#/$defs/deadline" },
+        "not_before": { "$ref": "#/$defs/deadline", "description": "The soonest it may start: a date, or a wait after the steps it waits for." },
+        "choices": { "type": "array", "items": { "type": "string" } },
+        "when": { "type": "object", "additionalProperties": { "type": "string" }, "description": "The one answer of an earlier step it is for." },
+        "for_each": { "type": "string", "description": "An earlier step whose answer is a list." },
         "run": { "type": "string" },
         "on_fail": { "const": "agent" },
         "agent": { "type": "string" },
         "model": { "type": "string" },
         "tools": { "type": "array", "items": { "enum": ["read", "write", "commands", "internet", "screen"] } },
+        "person": { "$ref": "#/$defs/ids", "description": "Who does a person's step: one id or a list." },
         "plan": { "type": "string" }
       }
     },
@@ -98,7 +111,9 @@
         "check": { "type": "string" },
         "agent": { "type": "string" },
         "model": { "type": "string" },
-        "ask": { "type": "string" }
+        "ask": { "type": "string" },
+        "person": { "$ref": "#/$defs/ids" },
+        "back_to": { "type": "array", "items": { "type": "string" }, "description": "Earlier steps a refusal may send the work back to." }
       }
     },
     "need": {

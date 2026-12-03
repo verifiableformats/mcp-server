@@ -35,12 +35,12 @@ in plain words.
 given or what the package holds. None touches files, runs a command or reaches the
 network.
 
-| Resource                         | What it is                            |
-| -------------------------------- | ------------------------------------- |
-| `vpf://guide`                    | The rules for writing a plan.         |
-| `vpf://format`                   | Every field and every problem.        |
-| `vpf://schema/vpf-1.schema.json` | The JSON Schema of a plan's shape.    |
-| `vpf://examples/{file}`          | Each example plan.                    |
+| Resource                           | What it is                            |
+| ---------------------------------- | ------------------------------------- |
+| `vpf://guide`                      | The rules for writing a plan.         |
+| `vpf://format`                     | Every field and every problem.        |
+| `vpf://schema/vpf-1.1.schema.json` | The JSON Schema of a plan's shape.    |
+| `vpf://examples/{file}`            | Each example plan.                    |
 
 The prompt `write_plan` asks for a plan for a wish, checked before it is given.
 

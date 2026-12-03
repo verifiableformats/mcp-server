@@ -14,7 +14,7 @@ const examples = readdirSync(new URL("content/examples/", root))
 const content = {
   guide: read("content/guide.md"),
   format: read("content/format.md"),
-  schema: read("content/vpf-1.schema.json"),
+  schema: read("content/vpf-1.1.schema.json"),
   examples,
   version: JSON.parse(read("package.json")).version,
 };
