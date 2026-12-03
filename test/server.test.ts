@@ -152,6 +152,31 @@ describe("vpf_show", () => {
   });
 });
 
+describe("the fields of VPF 1.1", () => {
+  it("checks what a plan's step asks and a judge that reads the web", async () => {
+    const client = await connect();
+    const plan = JSON.stringify({
+      $schema: "vpf/1.1",
+      wish: "A new colleague with accounts",
+      steps: [
+        { id: "pick", do: "Name the one to hire.", by: "person" },
+        { id: "accounts", do: "Open the accounts of {{pick}}.", by: "plan", plan: "onboarding", asked: "{{pick}}" },
+        {
+          id: "brief",
+          do: "Write brief.md.",
+          by: "agent",
+          proof: { by: "agent", check: "Its sources say it.", tools: ["read", "internet"] },
+        },
+      ],
+    });
+    const result = await client.callTool({ name: "vpf_check", arguments: { plan } });
+    assert.equal(result.isError ?? false, false, text(result));
+    const shown = text(await client.callTool({ name: "vpf_show", arguments: { plan } }));
+    assert.ok(shown.includes("Another plan: `onboarding`, asked “{{pick}}”"), shown);
+    assert.ok(shown.includes("Another agent, which may read the web, must find this true:"), shown);
+  });
+});
+
 describe("vpf_guide", () => {
   it("gives the rules and every reason, without the skill's front matter", async () => {
     const client = await connect();
