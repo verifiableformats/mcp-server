@@ -33,7 +33,7 @@ before `from` or after `until`. `until` comes after `from`. Use them only when t
 
 | Field     | Default | Meaning                                                                                   |
 | --------- | ------- | ----------------------------------------------------------------------------------------- |
-| `repeats` | 3       | How many times refused work is done again before the person is asked. 1 to 100.           |
+| `repeats` | 3       | How many refused attempts of a step before the person is asked. 1 to 100.                 |
 | `deadline` |        | When a run must be done: a date with its offset, or a duration from its start. None when absent. |
 | `cost`    |         | The most one run may cost. More than 0.                                                   |
 | `month`   |         | The most all runs may cost together in a calendar month. More than 0.                     |
@@ -59,6 +59,7 @@ days, such as `P30D`. Write a date with the offset of the people it is for, such
 | `when`     | every step       | One key, the id of a step it waits for, and one of its choices: `{ "kind": "employee" }`. |
 | `for_each` | every step       | A step it waits for: done once for each item of its answer, as `{{item}}`. |
 | `one_by_one` | with `for_each` | `true`: the items are done one after the other, as when they share a repository. At the same time when absent. |
+| `irreversible` | every step     | `true` when the work cannot be undone (a push, a payment, a message sent): the person approves before it starts, and no `back_to` may name it. |
 | `run`      | algorithm        | The command line. Required.                                               |
 | `on_fail`  | algorithm        | `agent`: an agent fixes what made the command fail.                       |
 | `agent`    | agent            | A named agent the runner knows.                                           |
@@ -86,7 +87,12 @@ step, or a missing field, gives an empty text.
 
 Any proof may add `back_to`, a list of earlier steps its step waits for: when it refuses, the work goes back to the
 one of them the refusal names (a person picks, an agent names it, a command prints its id first), then everything
-between is done again. Without a choice, the work goes back to who did the step. Never in a step with `for_each`.
+between is done again. Without a choice, the work goes back to who did the step. Never in a step with `for_each`, and
+never naming a step that is `irreversible`.
+
+Any proof may add `when`, written like a step's: `{ "design": "mac" }` asks it only when that step (its own step or
+one it waits for, with `choices`) gave that answer; on another path it is skipped. An agent's step still needs at
+least one proof without `when`.
 
 ## Needs
 
@@ -133,7 +139,7 @@ A checker tells each problem by its reason. A plan with any problem may not run.
 | `step.when`            | `when` is not one answer of a step it waits for that has that choice. Write `{ "kind": "employee" }`: the step's id, then its choice. |
 | `step.for_each`        | `for_each` names a step it does not wait for. Name an earlier step it waits for.                 |
 | `step.one_by_one`      | `one_by_one` is on a step without `for_each`. Remove it, or add `for_each`.                      |
-| `proof.missing`        | An agent's step has no proof. Add one: a command or needs first.                                  |
+| `proof.missing`        | An agent's step has no proof, or only proofs with `when`. Add one for every path: a command or needs first. |
 | `proof.count`          | More than 8 proofs. Keep the 8 that matter most.                                                  |
 | `proof.algorithm`      | An algorithm's proof has neither `run` nor `needs`, or both. Keep exactly one.                    |
 | `proof.agent`          | An agent's proof has no `check`. Say what to look for.                                            |
@@ -141,7 +147,8 @@ A checker tells each problem by its reason. A plan with any problem may not run.
 | `proof.fields`         | A proof has a field of another kind, such as `ask` on an agent's proof. Remove it.                |
 | `proof.tools`          | The agent that proves is given a tool that changes things. Keep only `read` and `internet`.       |
 | `proof.person`         | A person's proof names a blank id, no id or an id twice. Fix the ids.                            |
-| `proof.back_to`        | `back_to` is empty, names a step twice or a step not waited for, or is in a `for_each` step.      |
+| `proof.back_to`        | `back_to` is empty, names a step twice, a step not waited for or an `irreversible` one, or is in a `for_each` step. |
+| `proof.when`           | A proof's `when` is not one key naming its own step or one it waits for, with one of its choices. |
 | `need.path`            | A need's path is blank or leaves the folder. Use a path inside it, without `/`, `\`, `C:` or `..` at its start or as a part. |
 | `need.at_least`        | `at_least` is 0. Use 1 or more, or leave it out.                                                  |
 | `need.files`           | A need of names does not say which files. Add `files`, a pattern.                                 |

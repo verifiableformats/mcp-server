@@ -98,6 +98,7 @@
         "when": { "type": "object", "additionalProperties": { "type": "string" }, "description": "The one answer of an earlier step it is for." },
         "for_each": { "type": "string", "description": "An earlier step whose answer is a list." },
         "one_by_one": { "type": "boolean", "description": "With for_each: true does the items one after the other." },
+        "irreversible": { "type": "boolean", "description": "True when the work cannot be undone: the person approves before it starts." },
         "run": { "type": "string" },
         "on_fail": { "const": "agent" },
         "agent": { "type": "string" },
@@ -125,7 +126,8 @@
         "tools": { "type": "array", "items": { "enum": ["read", "write", "commands", "internet", "screen"] }, "description": "The kinds of tools the agent that proves may use: read, and internet." },
         "ask": { "type": "string" },
         "person": { "$ref": "#/$defs/ids" },
-        "back_to": { "type": "array", "items": { "type": "string" }, "description": "Earlier steps a refusal may send the work back to." }
+        "back_to": { "type": "array", "items": { "type": "string" }, "description": "Earlier steps a refusal may send the work back to." },
+        "when": { "type": "object", "additionalProperties": { "type": "string" }, "description": "The one answer of an earlier step this proof is asked for." }
       }
     },
     "need": {
