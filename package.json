@@ -1,6 +1,6 @@
 {
   "name": "@verifiableplanformat/mcp-server",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "An MCP server that helps agents write, check and explain plans in the Verifiable Plan Format (VPF).",
   "keywords": [
     "vpf",
