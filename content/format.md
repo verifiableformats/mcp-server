@@ -26,6 +26,9 @@ Every object accepts only the fields named here.
 | `files`    | `paths`          | When a file matching one of `paths` changes. At least one path not blank.     |
 | `request`  |                  | When another program asks the runner.                                          |
 
+Any start may add `from` and `until`, dates and times with their offset such as `2027-01-15T00:00-03:00`: no run starts
+before `from` or after `until`. `until` comes after `from`. Use them only when the person names such dates.
+
 ## Limits
 
 | Field     | Default | Meaning                                                                                   |
@@ -55,6 +58,7 @@ days, such as `P30D`. Write a date with the offset of the people it is for, such
 | `choices`  | every step       | 2 or more answers it must give one of; none blank, none twice.            |
 | `when`     | every step       | One key, the id of a step it waits for, and one of its choices: `{ "kind": "employee" }`. |
 | `for_each` | every step       | A step it waits for: done once for each item of its answer, as `{{item}}`. |
+| `one_by_one` | with `for_each` | `true`: the items are done one after the other, as when they share a repository. At the same time when absent. |
 | `run`      | algorithm        | The command line. Required.                                               |
 | `on_fail`  | algorithm        | `agent`: an agent fixes what made the command fail.                       |
 | `agent`    | agent            | A named agent the runner knows.                                           |
@@ -62,9 +66,9 @@ days, such as `P30D`. Write a date with the offset of the people it is for, such
 | `tools`    | agent            | Only these kinds: `read`, `write`, `commands`, `internet`, `screen`.      |
 | `person`   | person           | An id, or a list of ids who deliver one answer together. The person who asked when absent. |
 | `plan`     | plan             | The name of another plan. Required. It gets `asked` as `{{asked}}`, `do` when absent, and answers with its last step's answer. |
-| `asked`    | plan             | What the other plan is asked, such as `"{{pick}}"`: the name alone, not the sentence of `do`. |
+| `asked`    | plan             | What the other plan is asked, such as `"{{pick}}"`: the name alone, not the sentence of `do`. Or an object of named values (texts, numbers, lists, objects), such as `{ "piece": "{{item}}", "attempts": 2 }`, read there as `{{asked.piece}}`. |
 
-References: `{{id}}`, `{{id.field}}` for a field of a JSON answer, `{{asked}}`, and `{{item}}` or `{{item.field}}` in
+References: `{{id}}`, `{{id.field}}` for a field of a JSON answer, `{{asked}}`, `{{asked.field}}` for a field of an `asked` object, and `{{item}}` or `{{item.field}}` in
 a step with `for_each`. When each item has several things to say (a language and its reviewer), make the list JSON
 objects and write `{{item.lang}}`, `"person": "{{item.reviewer}}"`; never split it into two lists. They may stand in `do`, `run`, `agent`, `asked`, the ids of `person` (`"person": "{{item}}"` gives each item to its
 own person) and the texts of proofs, never in `model` or `tools`. In the work they name only steps the step waits
@@ -108,6 +112,8 @@ A checker tells each problem by its reason. A plan with any problem may not run.
 | `start.time`           | A schedule's time is not `HH:MM`. Write it from `00:00` to `23:59`.                               |
 | `start.minutes`        | `every` is set to 0. Use 1 or more.                                                               |
 | `start.paths`          | A start on files names no path. Add a path inside the folder.                                     |
+| `start.from`           | `from` is not a date and time with its offset. Write it as `2027-01-15T00:00-03:00`.              |
+| `start.until`          | `until` is not a date and time with its offset, or is not after `from`.                           |
 | `limits.repeats`       | Not 1 to 100. Pick a number in that range.                                                        |
 | `limits.deadline`      | Not a date with its offset nor a duration above zero. Write `2027-01-15T18:00-03:00` or `P7D`.   |
 | `limits.cost`          | Not more than 0. Set a positive cost, or leave it out.                                            |
@@ -116,7 +122,7 @@ A checker tells each problem by its reason. A plan with any problem may not run.
 | `step.duplicate`       | Two steps share an id. Rename one, and the references to it.                                      |
 | `step.do`              | A step does not say what to do. Write it.                                                         |
 | `step.run`             | An algorithm has no `run`, or another step has one. Move the command to an algorithm's step.      |
-| `step.plan`            | A plan step names no plan or asks it a blank text, or another step names one or has `asked`. Fix `by`, `plan` or `asked`. |
+| `step.plan`            | A plan step names no plan or asks it a blank text or an empty object, or another step names one or has `asked`. Fix `by`, `plan` or `asked`. |
 | `step.agent`           | A step no agent does has `agent`, `model` or `tools`. Remove them, or make it an agent's step.    |
 | `step.on_fail`         | `on_fail` on a step that is not an algorithm. Remove it.                                          |
 | `step.person`          | `person` on a step that is not a person's, or a blank id, no id or an id twice. Fix the ids.    |
@@ -126,6 +132,7 @@ A checker tells each problem by its reason. A plan with any problem may not run.
 | `step.choices`         | Fewer than 2 choices, a blank one or one twice. Give 2 or more different answers.               |
 | `step.when`            | `when` is not one answer of a step it waits for that has that choice. Write `{ "kind": "employee" }`: the step's id, then its choice. |
 | `step.for_each`        | `for_each` names a step it does not wait for. Name an earlier step it waits for.                 |
+| `step.one_by_one`      | `one_by_one` is on a step without `for_each`. Remove it, or add `for_each`.                      |
 | `proof.missing`        | An agent's step has no proof. Add one: a command or needs first.                                  |
 | `proof.count`          | More than 8 proofs. Keep the 8 that matter most.                                                  |
 | `proof.algorithm`      | An algorithm's proof has neither `run` nor `needs`, or both. Keep exactly one.                    |

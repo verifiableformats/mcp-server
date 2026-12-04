@@ -19,6 +19,10 @@
       "type": "string",
       "description": "A date and time with its offset from UTC (RFC 3339), or an ISO 8601 duration in weeks, days, hours, minutes and seconds, above zero."
     },
+    "moment": {
+      "type": "string",
+      "description": "From or until when runs start: a date and time with its offset from UTC (RFC 3339)."
+    },
     "ids": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
     "start": {
       "description": "When a run starts.",
@@ -27,7 +31,7 @@
           "type": "object",
           "required": ["on"],
           "additionalProperties": false,
-          "properties": { "on": { "const": "asked" } }
+          "properties": { "on": { "const": "asked" }, "from": { "$ref": "#/$defs/moment" }, "until": { "$ref": "#/$defs/moment" } }
         },
         {
           "type": "object",
@@ -37,26 +41,28 @@
             "on": { "const": "schedule" },
             "days": { "type": "array", "items": { "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] } },
             "dates": { "type": "array", "items": { "type": "integer" }, "description": "Days of the month, 1 to 31." },
-            "time": { "type": "string", "description": "HH:MM, from 00:00 to 23:59." }
+            "time": { "type": "string", "description": "HH:MM, from 00:00 to 23:59." },
+            "from": { "$ref": "#/$defs/moment" },
+            "until": { "$ref": "#/$defs/moment" }
           }
         },
         {
           "type": "object",
           "required": ["on", "minutes"],
           "additionalProperties": false,
-          "properties": { "on": { "const": "every" }, "minutes": { "$ref": "#/$defs/count" } }
+          "properties": { "on": { "const": "every" }, "minutes": { "$ref": "#/$defs/count" }, "from": { "$ref": "#/$defs/moment" }, "until": { "$ref": "#/$defs/moment" } }
         },
         {
           "type": "object",
           "required": ["on", "paths"],
           "additionalProperties": false,
-          "properties": { "on": { "const": "files" }, "paths": { "type": "array", "items": { "type": "string" } } }
+          "properties": { "on": { "const": "files" }, "paths": { "type": "array", "items": { "type": "string" } }, "from": { "$ref": "#/$defs/moment" }, "until": { "$ref": "#/$defs/moment" } }
         },
         {
           "type": "object",
           "required": ["on"],
           "additionalProperties": false,
-          "properties": { "on": { "const": "request" } }
+          "properties": { "on": { "const": "request" }, "from": { "$ref": "#/$defs/moment" }, "until": { "$ref": "#/$defs/moment" } }
         }
       ]
     },
@@ -91,6 +97,7 @@
         "choices": { "type": "array", "items": { "type": "string" } },
         "when": { "type": "object", "additionalProperties": { "type": "string" }, "description": "The one answer of an earlier step it is for." },
         "for_each": { "type": "string", "description": "An earlier step whose answer is a list." },
+        "one_by_one": { "type": "boolean", "description": "With for_each: true does the items one after the other." },
         "run": { "type": "string" },
         "on_fail": { "const": "agent" },
         "agent": { "type": "string" },
@@ -98,7 +105,10 @@
         "tools": { "type": "array", "items": { "enum": ["read", "write", "commands", "internet", "screen"] } },
         "person": { "$ref": "#/$defs/ids", "description": "Who does a person's step: one id or a list." },
         "plan": { "type": "string" },
-        "asked": { "type": "string", "description": "What a plan's step asks the plan it names: its {{asked}}. The step's do when absent." }
+        "asked": {
+          "description": "What a plan's step asks the plan it names: its {{asked}}, a text or an object of named values. The step's do when absent.",
+          "oneOf": [{ "type": "string" }, { "type": "object" }]
+        }
       }
     },
     "proof": {

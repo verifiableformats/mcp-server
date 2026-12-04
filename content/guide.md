@@ -12,6 +12,18 @@ metadata:
 A plan in VPF says what a person wishes, and the steps that get there. Each step says what to do, who does it and
 what proves it is done. The proof is written before the work, so whoever does the work never sets its measure.
 
+## Rules that are easy to miss
+
+Read these before writing, since a plan that breaks one does not run:
+
+- An `id` has at most 24 characters: `layout`, not `layout-of-the-high-speed-board`.
+- A proof has `run` or `needs`, never both. To need files and a command, write two proofs, files first.
+- Every agent's step has a proof, and the agent that judges it is never the one that did it.
+- A proof is something the runner or another reader can see: a command that ends with 0, files in the folder, a
+  check of what is written, a person's yes. Never a step's own word that it worked.
+- No field outside the format, anywhere: a mistyped field makes the whole file invalid.
+- Check the plan before giving it, and fix every problem the check names.
+
 ## The shape of a plan
 
 ```json
@@ -46,7 +58,9 @@ what proves it is done. The proof is written before the work, so whoever does th
   waits for the one written before it, unless its `after` lists the steps it waits for.
 - `start` is optional: `asked` (the default), `schedule` with `days` (`mon` to `sun`) and/or `dates`
   (days of the month, such as `[1]`) and `time`, `every` with `minutes`, `files` with
-  `paths`, or `request` (another program starts it).
+  `paths`, or `request` (another program starts it). Any start may add `from` and `until`, dates with their offset
+  (`2027-01-15T00:00-03:00`): no run starts before `from` or after `until`. Use them only when the person names
+  such dates.
 - `limits` is optional: `repeats` (1 to 100, default 3), `deadline` (none by default), `cost` and `month` (more
   than 0). A deadline is a date with its offset (`2027-01-15T18:00-03:00`) or a duration (`P7D`, `PT2H`).
 - No other field is allowed anywhere. A mistyped field makes the whole file invalid.
@@ -65,7 +79,9 @@ a `by`:
   person who asked beside others, give them an id too. A proof is optional.
 - `plan`: another plan, named in `plan`, runs as this step. It gets `asked` as `{{asked}}` (the step's `do` when
   absent) and answers with its last step's answer. Give `asked` what the other plan needs, such as
-  `"asked": "{{pick}}"`, not a sentence. A proof is optional.
+  `"asked": "{{pick}}"`, not a sentence. When it needs several things, give them names:
+  `"asked": { "piece": "{{item}}", "attempts": 2 }`, read there as `{{asked.piece}}`; the values may be texts,
+  numbers, lists or objects. A proof is optional.
 
 Any step may also have:
 
@@ -77,10 +93,12 @@ Any step may also have:
   plan that runs again, since dates pass.
 - `choices` (2 or more answers), and `when` on the steps for one answer of such a step: one key, the id of that
   step, and one of its choices, such as `"when": { "kind": "employee" }`.
-- `for_each: "id"`: done once for each item of that step's answer (JSON array or lines), with `{{item}}`.
+- `for_each: "id"`: done once for each item of that step's answer (JSON array or lines), with `{{item}}`. The items
+  are done at the same time; add `"one_by_one": true` when they must not be, such as when they change the same
+  repository or each builds on the one before.
 
-A text may name earlier answers: `{{id}}` is the answer of a step, `{{id.field}}` a field of a JSON answer, and
-`{{asked}}` what the run started with. In `do` and `run` a reference names only `asked` or a step this step waits for;
+A text may name earlier answers: `{{id}}` is the answer of a step, `{{id.field}}` a field of a JSON answer,
+`{{asked}}` what the run started with, and `{{asked.field}}` one of its named values. In `do` and `run` a reference names only `asked` or a step this step waits for;
 a proof may also name its own step.
 
 ## Proofs
@@ -88,7 +106,8 @@ a proof may also name its own step.
 `proof` is one proof or a list of 1 to 8, all of which must pass. List the cheapest first:
 
 1. `{ "by": "algorithm", "run": "..." }` passes when the command ends with 0, or
-   `{ "by": "algorithm", "needs": [...] }` passes when the folder holds what the needs name. Use exactly one of the two.
+   `{ "by": "algorithm", "needs": [...] }` passes when the folder holds what the needs name. Use exactly one of the two in a proof; to need both, write two
+   proofs, files first.
 2. `{ "by": "agent", "check": "..." }`: another agent, which only reads, finds `check` true. Its `agent` is never the
    step's own agent. Give it `"tools": ["read", "internet"]` when it must open sources on the web.
 3. `{ "by": "person", "ask": "..." }`: the person who asked approves, or the one `person` names; with a list of
