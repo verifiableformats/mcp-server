@@ -44,7 +44,7 @@ network.
 
 The prompt `write_plan` asks for a plan for a wish, checked before it is given.
 
-The checker is the [TypeScript SDK](https://github.com/verifiableplanformat/typescript-sdk), which passes every
+The checker is the [TypeScript SDK](https://github.com/verifiableformats/vpf-typescript), which passes every
 conformance case of the specification.
 
 ## On a host of your own
@@ -61,8 +61,8 @@ export default { fetch: (request) => handle(request) };
 
 ## Content
 
-`content/` is copied from the [specification](https://github.com/verifiableplanformat/vpf): the
-[vpf-plans skill](https://github.com/verifiableplanformat/vpf/tree/main/skills/vpf-plans), its reference, the JSON
+`content/` is copied from the [specification](https://github.com/verifiableformats/vpf): the
+[vpf-plans skill](https://github.com/verifiableformats/vpf/tree/main/skills/vpf-plans), its reference, the JSON
 Schema and the examples. `scripts/sync-content.sh path/to/vpf` copies them again.
 
 ## Development
