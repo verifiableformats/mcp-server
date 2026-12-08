@@ -4,7 +4,7 @@
 // the network, so a host may call them without asking.
 
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { type Report, check, describeProblem, wordsText } from "@verifiableplanformat/vpf";
+import { type Report, check, describeProblem, wordsText } from "@verifiableformats/vpf";
 import { z } from "zod";
 
 import { EXAMPLES, FORMAT, GUIDE, SCHEMA_JSON, VERSION } from "./content.js";

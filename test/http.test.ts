@@ -8,7 +8,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 
 import { DOCS, handle } from "../src/http.js";
 
-const URL_MCP = "https://verifiableplanformat.org/mcp";
+const URL_MCP = "https://verifiableformats.org/mcp";
 
 async function connect(): Promise<Client> {
   const transport = new StreamableHTTPClientTransport(new URL(URL_MCP), {

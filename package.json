@@ -1,5 +1,5 @@
 {
-  "name": "@verifiableplanformat/mcp-server",
+  "name": "@verifiableformats/mcp-server",
   "version": "0.5.0",
   "description": "An MCP server that helps agents write, check and explain plans in the Verifiable Plan Format (VPF).",
   "keywords": [
@@ -9,7 +9,7 @@
     "plan",
     "agents"
   ],
-  "homepage": "https://verifiableplanformat.org",
+  "homepage": "https://verifiableformats.org/vpf/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/verifiableformats/mcp-server.git"
@@ -42,7 +42,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@verifiableplanformat/vpf": "^0.5.0",
+    "@verifiableformats/vpf": "^0.5.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

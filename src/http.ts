@@ -7,7 +7,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { createServer } from "./server.js";
 
 /** The page that explains the server, where a person who opens its address in a browser is sent. */
-export const DOCS = "https://verifiableplanformat.org/docs/develop/ask-an-agent";
+export const DOCS = "https://verifiableformats.org/vpf/docs/develop/ask-an-agent";
 
 const CORS = {
   "access-control-allow-origin": "*",

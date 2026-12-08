@@ -159,9 +159,9 @@ blank, no leading `/` or `\`, no drive like `C:`, no `..`.
 Check every plan before giving it to anyone. Use the first way that is there:
 
 - The `vpf_check` tool of the VPF MCP server, when it is connected.
-- `npx -y @verifiableplanformat/vpf check plan.vpf.json`, which tells every problem and ends with 1 when the plan
+- `npx -y @verifiableformats/vpf check plan.vpf.json`, which tells every problem and ends with 1 when the plan
   may not run. `show` in place of `check` tells the plan in plain words.
-- The checker at https://verifiableplanformat.org/docs/tools/check.
+- The checker at https://verifiableformats.org/vpf/docs/tools/check.
 
 Each problem has a reason such as `proof.missing`, the step it is about and a sentence.
 [references/format.md](references/format.md) lists every field and every reason with how to fix it.

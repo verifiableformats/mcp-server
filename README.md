@@ -1,12 +1,12 @@
 # VPF MCP server
 
 An [MCP](https://modelcontextprotocol.io) server that helps agents write, check and explain plans in the
-[Verifiable Plan Format](https://verifiableplanformat.org) (VPF). Every step of a plan says what is wanted, who does
+[Verifiable Plan Format](https://verifiableformats.org/vpf/) (VPF). Every step of a plan says what is wanted, who does
 it and what proves it is done.
 
 ## Use it
 
-The server is online at `https://verifiableplanformat.org/mcp`. Add that address to any app or agent that connects to
+The server is online at `https://verifiableformats.org/mcp`. Add that address to any app or agent that connects to
 MCP servers by address, with no key and nothing to install.
 
 Or run it on your computer, with Node.js 20 or later:
@@ -14,7 +14,7 @@ Or run it on your computer, with Node.js 20 or later:
 ```json
 {
   "mcpServers": {
-    "vpf": { "command": "npx", "args": ["-y", "@verifiableplanformat/mcp-server"] }
+    "vpf": { "command": "npx", "args": ["-y", "@verifiableformats/mcp-server"] }
   }
 }
 ```
@@ -49,12 +49,12 @@ conformance case of the specification.
 
 ## On a host of your own
 
-`@verifiableplanformat/mcp-server/http` exports `handle(request)`, which answers the Streamable HTTP transport with
+`@verifiableformats/mcp-server/http` exports `handle(request)`, which answers the Streamable HTTP transport with
 web-standard `Request` and `Response`, keeps no session, and runs on any host that speaks them, such as a Cloudflare
 Worker, Deno, Bun or Node.js:
 
 ```js
-import { handle } from "@verifiableplanformat/mcp-server/http";
+import { handle } from "@verifiableformats/mcp-server/http";
 
 export default { fetch: (request) => handle(request) };
 ```

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { REASONS, check } from "@verifiableplanformat/vpf";
+import { REASONS, check } from "@verifiableformats/vpf";
 
 import { createServer } from "../src/server.js";
 
@@ -190,7 +190,7 @@ describe("vpf_guide", () => {
   it("checks plans with the published package, not from a GitHub repository", async () => {
     const client = await connect();
     const guide = text(await client.callTool({ name: "vpf_guide", arguments: {} }));
-    assert.match(guide, /npx -y @verifiableplanformat\/vpf check plan\.vpf\.json/);
+    assert.match(guide, /npx -y @verifiableformats\/vpf check plan\.vpf\.json/);
     assert.doesNotMatch(guide, /github:/);
   });
 });

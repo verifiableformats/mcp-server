@@ -1,6 +1,6 @@
 # VPF 1.1 in full
 
-The specification is at https://verifiableplanformat.org/docs/specification/v1/ and its JSON Schema at
+The specification is at https://verifiableformats.org/vpf/specification/v1/ and its JSON Schema at
 https://verifiableplanformat.org/schema/vpf-1.1.schema.json. This page holds what an agent needs to write a plan and to
 fix one.
 
