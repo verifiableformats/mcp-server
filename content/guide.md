@@ -3,7 +3,7 @@ name: vpf-plans
 description: Write, check and explain plans in the Verifiable Plan Format (VPF), JSON files ending in .vpf.json where every step says what to do, who does it and what proves it is done. Use when someone asks for a plan an agent or program will run, a workflow with proofs or checks, a .vpf.json file, or to fix or explain such a file.
 license: Apache-2.0
 metadata:
-  homepage: https://verifiableplanformat.org
+  homepage: https://verifiableformats.org/vpf/
   version: "1"
 ---
 
