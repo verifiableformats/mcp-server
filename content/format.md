@@ -59,7 +59,7 @@ days, such as `P30D`. Write a date with the offset of the people it is for, such
 | `when`     | every step       | One key, the id of a step it waits for, and one of its choices: `{ "kind": "employee" }`. |
 | `for_each` | every step       | A step it waits for: done once for each item of its answer, as `{{item}}`. |
 | `one_by_one` | with `for_each` | `true`: the items are done one after the other, as when they share a repository. At the same time when absent. |
-| `irreversible` | every step     | `true` when the work cannot be undone (a push, a payment, a message sent): the person approves before it starts, and no `back_to` may name it. |
+| `irreversible` | every step     | `true` when the work cannot be undone (a push, a payment, a message sent): the person, or the people a person's step names, approve before it starts, and no `back_to` may name it. |
 | `run`      | algorithm        | The command line. Required.                                               |
 | `on_fail`  | algorithm        | `agent`: an agent fixes what made the command fail.                       |
 | `agent`    | agent            | A named agent the runner knows.                                           |

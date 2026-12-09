@@ -1,0 +1,12 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "Move to the new flat by the end of the month",
+  "steps": [
+    { "id": "van", "do": "Book a van for the last Saturday of the month.", "by": "person" },
+    { "id": "boxes", "do": "Get boxes and tape.", "by": "person" },
+    { "id": "pack", "do": "Pack everything but the kitchen.", "by": "person" },
+    { "id": "address", "do": "Change the address at the bank and the post office.", "by": "person" },
+    { "id": "kitchen", "do": "Pack the kitchen the night before.", "by": "person" },
+    { "id": "move", "do": "Move.", "by": "person" }
+  ]
+}

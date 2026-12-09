@@ -1,6 +1,6 @@
 ---
 name: vpf-plans
-description: Write, check and explain plans in the Verifiable Plan Format (VPF), JSON files ending in .vpf.json where every step says what to do, who does it and what proves it is done. Use when someone asks for a plan an agent or program will run, a workflow with proofs or checks, a .vpf.json file, or to fix or explain such a file.
+description: Write, check and explain plans in the Verifiable Plan Format (VPF), JSON files ending in .vpf.json where every step says what to do and who does it, and what proves it is done where that matters. Use when someone asks for a plan an agent or program will run, a plan for their own use, a workflow with proofs or checks, a .vpf.json file, or to fix or explain such a file.
 license: Apache-2.0
 metadata:
   homepage: https://verifiableformats.org/vpf/
@@ -9,8 +9,32 @@ metadata:
 
 # Plans in VPF
 
-A plan in VPF says what a person wishes, and the steps that get there. Each step says what to do, who does it and
-what proves it is done. The proof is written before the work, so whoever does the work never sets its measure.
+A plan in VPF says what a person wishes, and the steps that get there. Each step says what to do and who does it, and,
+where it matters, what proves it is done. The proof is written before the work, so whoever does the work never sets
+its measure.
+
+## Write only what is needed
+
+The smallest plan is a wish and its steps, each with an `id`, a `do` and a `by`. It is a whole plan, and a person may
+keep it for their own use without running it anywhere:
+
+```json
+{
+  "$schema": "vpf/1.1",
+  "wish": "Move to the new flat by the end of the month",
+  "steps": [
+    { "id": "van", "do": "Book a van for the last Saturday of the month.", "by": "person" },
+    { "id": "pack", "do": "Pack everything but the kitchen.", "by": "person" },
+    { "id": "move", "do": "Move.", "by": "person" }
+  ]
+}
+```
+
+- Fill in `id` and `by` yourself from what the person says; never ask them for either.
+- Add a proof only where it matters: an agent does the work (required), someone else depends on the result, or the
+  step cannot be undone (mark it `irreversible` as well). Add no other field the person did not ask for.
+- Plan the stretch that is known. When the rest depends on the work, end with a step that writes the next stretch as
+  its own plan, proven by the checker, and a step that runs it; or let the plan take a new version as it runs.
 
 ## Rules that are easy to miss
 
@@ -96,9 +120,9 @@ Any step may also have:
 - `for_each: "id"`: done once for each item of that step's answer (JSON array or lines), with `{{item}}`. The items
   are done at the same time; add `"one_by_one": true` when they must not be, such as when they change the same
   repository or each builds on the one before.
-- `irreversible: true`: the work cannot be undone (a push, a payment, a message sent). The person approves before it
-  starts, and may instead send the work back to the steps it waits for, so it needs no separate approval step or
-  approval proof before it; no refusal may send work back to it.
+- `irreversible: true`: the work cannot be undone (a push, a payment, a message sent). The person, or the people a
+  person's step names, approve before it starts, and may instead send the work back to the steps it waits for, so it
+  needs no separate approval step or approval proof before it; no refusal may send work back to it.
 
 A text may name earlier answers: `{{id}}` is the answer of a step, `{{id.field}}` a field of a JSON answer,
 `{{asked}}` what the run started with, and `{{asked.field}}` one of its named values. In `do` and `run` a reference names only `asked` or a step this step waits for;
@@ -168,5 +192,5 @@ Each problem has a reason such as `proof.missing`, the step it is about and a se
 
 ## Giving a plan
 
-Give the file, then the plan in plain words: the wish, and for each step what is done, by whom and what proves it.
-The person reads it and says whether it is the plan they meant.
+Give the file, then the plan in plain words: the wish, and for each step what is done, by whom and, where it has one,
+what proves it. The person reads it and says whether it is the plan they meant.
